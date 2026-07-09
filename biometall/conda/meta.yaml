@@ -1,0 +1,18 @@
+package:
+  name: biometallv2
+  version: 2.0.alpha
+
+source:
+  path: ../
+
+build:
+  number: 0
+
+requirements:
+  run:
+    - python
+    - numpy
+    - psutil
+
+about:
+  summary: New version of the Metal Binding Site predictor
