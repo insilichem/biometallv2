@@ -25,7 +25,7 @@ def run(input, output_name="", chains="[]", metal="TRANSITION",
         grid_step=1.0, refinement_grid_step=0.1, custom_radius=None, custom_center="",
         cores_number=None, descriptors="[AB,FS,O]", backbone_clashes_threshold=1.4,
         sidechain_clashes_threshold=1.4,
-        tolerance='MEDIUM', cmd_str="", alphafold=False, alphafold_version='v4',
+        tolerance='MEDIUM', cmd_str="", alphafold=False,
         score=None, verbose=False, **kwargs):
     """
     Runs the BioMetAll program for identifying metal-binding sites in a protein structure.
@@ -71,9 +71,7 @@ def run(input, output_name="", chains="[]", metal="TRANSITION",
     cmd_str : str, optional
         The command string to use. Default is "".
     alphafold : bool, optional
-        Whether to use AlphaFold. Default is False.
-    alphafold_version : str, optional
-        The version of AlphaFold to use (only in case of alphafold parameter set to True). Default is 'v4'.
+        Whether to use AlphaFold Database to download a predicted structure. Default is False.
     score : float, optional
         The score threshold to consider. Default is None.
     verbose : bool, optional
@@ -90,13 +88,14 @@ def run(input, output_name="", chains="[]", metal="TRANSITION",
     # Print header
     # Version hystory:
     # v2.0.alpha: Release version used in the preparation of the preprint
+    # v2.0.beta: Release version with corrections in alphafold database use
 
     str_header = "You are running BioMetAll {}".format(__version__)
     print(str_header)
     print("*" * len(str_header))
 
     # Parse and check arguments
-    arguments = Arguments(input, output_name, alphafold, alphafold_version, chains, custom_center, custom_radius,
+    arguments = Arguments(input, output_name, alphafold, chains, custom_center, custom_radius,
                                 metal, min_coordinators, residues, motif, descriptors, backbone_clashes_threshold,
                                 sidechain_clashes_threshold, tolerance, cores_number, cmd_str, 
                                 score, verbose)

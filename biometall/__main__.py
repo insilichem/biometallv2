@@ -16,12 +16,10 @@ def parse_cli():
         help='String that will be added to the results and probes file names. Default: The output name will contain the input, chains, metal and motif information')
     group_naming.add_argument("--verbose", action=argparse.BooleanOptionalAction, help='If true, all probes will be output in the pdb file. If false, only the best probe will be output. Default: False')
 
-    group_AF = parser.add_argument_group("optional arguments to download a structure from AlphaFold DB")
+    group_AF = parser.add_argument_group("optional argument to download a structure from AlphaFold DB")
     group_AF.add_argument('--alphafold', action='store_true', default=False,
                    help='Download a predicted structure from the AlphaFold Database. UniProt ID should be used to '
                         'identify the protein')
-    group_AF.add_argument('--alphafold_version', type=str, default='v4',
-                   help='Version of the AlphaFold Database in the case of using `alphafold` parameter. Default: v4')
 
     group_zone = parser.add_argument_group("optional arguments to define the search zone")
     group_zone.add_argument('--chains', nargs="*", default=None,
