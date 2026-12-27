@@ -8,6 +8,7 @@ import os
 import re
 import numpy as np
 import urllib.request
+import requests
 
 # BioMetAll
 from .data.other import AAs, COORDINATORS, METALS, ALLOWED_FILE_TYPES, TOLERANCE_TO_THRESHOLD_AB, TOLERANCE_TO_THRESHOLD_AB_FS
@@ -17,7 +18,7 @@ class Arguments:
     """
     Class to parse, check and store BioMetAll arguments
     """
-    def __init__(self, input, output_name, alphafold, alphafold_version, chains, custom_center, custom_radius,
+    def __init__(self, input, output_name, alphafold, chains, custom_center, custom_radius,
                 metal, min_coordinators, residues, motif, descriptors, backbone_clashes_threshold,
                 sidechain_clashes_threshold, tolerance, cores_number, cmd_str, score, verbose,
                 error_codes=[]):
@@ -32,8 +33,6 @@ class Arguments:
             String that will be added to results and probes files.
         alphafold : bool
             True if the input is an AlphaFold predicted structure
-        alphafold_version : str
-            Version of AlphaFold used to predict the structure
         chains : str
             Chains to be considered
         custom_center : list of float
@@ -71,7 +70,6 @@ class Arguments:
         -----
         Error codes:
         1 - Metal element in metal argument not available
-        2 - AlphaFold version should be in the format v1, v2, v3...
         3 - Invalid chain name in argument chains
         4 - Invalid format of custom_center. It should be [float,float,float]
         5 - Arguments custom_center and custom_radius should be used together
@@ -95,7 +93,6 @@ class Arguments:
         self.output_name = output_name
         self.lines = None
         self.alphafold = alphafold
-        self.alphafold_version = alphafold_version
         self.chains = chains
         self.custom_center = custom_center
         self.custom_radius = custom_radius
@@ -130,7 +127,7 @@ class Arguments:
         - Each argument has its own check method
         - The error codes are stored in the error_codes attribute
         """
-        checks = [self.check_alphafold_version, self.check_cores, self.check_metal, self.check_chains,
+        checks = [self.check_cores, self.check_metal, self.check_chains,
                 self.check_center, self.check_radius, self.check_center_and_radius, self.check_min_coordinators,
                 self.check_residues, self.check_backbone_clashes_threshold, self.check_sidechain_clashes_threshold,
                 self.check_descriptors, self.check_tolerance, self.check_motif]
@@ -139,13 +136,6 @@ class Arguments:
             error = check()
             self.error_codes += error
         self.error_codes = list(set(self.error_codes)) # Remove duplicates
-
-    def check_alphafold_version(self):
-        pattern = "^v\d{1}"
-        if not re.match(pattern, self.alphafold_version) and self.alphafold:
-            return [2]
-        else:
-            return []
 
     def check_cores(self):
         max_cores = psutil.cpu_count(logical=False)
@@ -281,14 +271,38 @@ class Arguments:
 
         elif self.file_extension == "" and self.alphafold:  # Download predicted structure from AlphaFold DB
             try:
-                alphafold_id = "AF-" + self.file_name + "-F1"
+                uniprot_id = self.file_name
+                fmt = "pdb"
+                api_url = f"https://alphafold.ebi.ac.uk/api/prediction/{uniprot_id}"
 
-                model_url = "https://alphafold.ebi.ac.uk/files/" + alphafold_id + "-model_" + self.alphafold_version + ".pdb"
-                error_url = "https://alphafold.ebi.ac.uk/files/" + alphafold_id + "-predicted_aligned_error_" + self.alphafold_version + ".json"
-                os.system("curl --silent " + model_url + " -o " + self.file_name + ".pdb")
-                os.system("curl --silent " + error_url + " -o " + self.file_name + ".json")
-                self.file_extension = ".pdb"
-                with open(self.file_name + self.file_extension, "r") as f:
+                response = requests.get(api_url)
+                if response.status_code != 200:
+                    print(f"Failed to fetch metadata for {uniprot_id} (HTTP {response.status_code})")
+                    return None
+
+                predictions = response.json()
+                if not predictions:
+                    print(f"No AlphaFold prediction found for {uniprot_id}")
+                    return None
+
+                # Select the file URL based on requested format ('pdbUrl', 'cifUrl', or 'paeDocUrl')
+                url_key = f"{fmt.lower()}Url"
+                file_url = predictions[0].get(url_key)
+                
+                if not file_url:
+                    print(f"Format '{fmt}' not available for {uniprot_id}")
+                    return None
+
+                # Download and save the file
+                file_response = requests.get(file_url)
+                file_response.raise_for_status()
+                
+                self.file_name = os.path.basename(file_url)
+                
+                with open(self.file_name, "wb") as f:
+                    f.write(file_response.content)
+
+                with open(self.file_name) as f:
                     file_content = f.read()
                     if "<Code>NoSuchKey</Code>" in file_content:  # Download failed
                         self.error_codes += [13]
