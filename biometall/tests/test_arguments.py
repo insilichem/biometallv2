@@ -76,16 +76,16 @@ testdata = [
     ("1arm",False,"v4","","",None,"Zn",1,"",["HIS"],["ab"],1.0,0.0,0.4,None,"",[11]),
 ]
 
-@pytest.mark.parametrize("input,alphafold,alphafold_version,chains,custom_center,custom_radius,"
+@pytest.mark.parametrize("input,alphafold,chains,custom_center,custom_radius,"
                          + "metal,min_coordinators,residues,motif,descriptors,backbone_clashes_threshold,"
                          + "sidechain_clashes_threshold,score,cores_number,precision,result", testdata)
 
 
-def test_check_arguments(input,alphafold,alphafold_version,chains,custom_center,custom_radius,
+def test_check_arguments(input,alphafold,chains,custom_center,custom_radius,
                             metal,min_coordinators,residues,motif,descriptors,backbone_clashes_threshold,
                             sidechain_clashes_threshold,score,cores_number,precision,result):
 
-        args = arguments.Arguments(input,alphafold,alphafold_version,chains,custom_center,custom_radius,
+        args = arguments.Arguments(input,alphafold,chains,custom_center,custom_radius,
                             metal,min_coordinators,residues,motif,descriptors,backbone_clashes_threshold,
                             sidechain_clashes_threshold,precision,cores_number,cmd_str="",score=score,error_codes=[])
         args.check_arguments()
