@@ -39,6 +39,7 @@ History of versions
 -------------------
 
 - **v2.0.alpha:** Release version used in the preparation of the preprint.
+- **v2.0.beta:** Release version with corrections in alphafold database use
 
 OS Compatibility
 ----------------
